@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- bootstrap cdn -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <title>Curd Application</title>
+</head>
+<body style="color: white; background-color: #1d2630;">
+    <div class="container mt-5">
+        <div class="text-center">
+            <h1 class="display-5 mb-5"><strong>Crud Application</strong></h1>
+        </div>
+        <div class="main row justify-content-center">
+            <form action="" class="main row justify-content-center mb-4" autocomplete="off">
+                <div class="col-10 col-md-8 mb-3">
+                    <label for="firstName">First Name</label>
+                    <input class="form-control" type="text" id="firstName" placeholder="Enter First Name">
+                </div>
+                <div class="col-10 col-md-8 mb-3">
+                    <label for="lastName">Last Name</label>
+                    <input class="form-control" type="text" id="lastName" placeholder="Enter Last Name">
+                </div>
+                <div class="col-10 col-md-8 mb-3">
+                    <label for="rollNo">Roll No</label>
+                    <input class="form-control" type="text" id="rollNo" placeholder="Enter Roll No">
+                </div>
+                <div class=" col-10 col-md-8">
+                    <input class="btn btn-success" type="submit" value="submit" onclick="addStudents()">
+                </div>
+
+            </form>
+            <div class="col-12 col-md-10 mt-5">
+                <table class="table table-striped table-dark">
+                    <thead>
+                        <tr>
+                            <th>First Name</th>
+                            <th>Last Name</th>
+                            <th>Roll Number</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="student-list">
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+        
+
+    </div>
+    <script>
+        let editId=null
+        window.addEventListener("load",displayStudent())
+        function addStudents(){
+            let firstName=document.getElementById("firstName").value
+            let lastName=document.getElementById("lastName").value
+            let rollNo=document.getElementById("rollNo").value
+            if(!firstName || !lastName || !rollNo){
+                alert("Please fill the all Input!")
+                return
+            }
+            let students=JSON.parse(localStorage.getItem("students")) || []
+            if(editId){
+                students=students.map(s=>{
+                    if(editId==s.id){
+                        return {...s,fName:firstName,lName:lastName,rollNo:rollNo}
+                    }
+                    return s
+                })
+                editId=null
+
+            }else{
+                let newStudent={
+                id:Date.now(),
+                fName:firstName,
+                lName:lastName,
+                rollNo:rollNo,
+            }
+            students.push(newStudent)
+            }
+            localStorage.setItem("students",JSON.stringify(students))
+            document.getElementById("firstName").value=""
+            document.getElementById("lastName").value=""
+            document.getElementById("rollNo").value=""
+            displayStudent()
+        }
+        function displayStudent(filtered=null){
+            let tbody=document.getElementById("student-list")
+            tbody.innerHTML=""
+            let students=filtered ||JSON.parse(localStorage.getItem("students")) || []
+            students.forEach(s => {
+                let tr=document.createElement("tr")
+                tr.innerHTML=`
+                <td>${s.fName}</td>
+                <td>${s.lName}</td>
+                <td>${s.rollNo}</td>
+                <td>
+                    <a href="#" class="btn btn-warning btn-sm" onclick="editStudent(${s.id})">Edit</a>   
+                    <a href="#" class="btn btn-danger btn-sm" onclick="deleteStudent(${s.id})">Delete</a>
+                </td>
+                
+                `
+                tbody.appendChild(tr)
+            });
+
+        }
+        function deleteStudent(id){
+            let students=JSON.parse(localStorage.getItem("students")) || []
+            let updateStudents=students.filter(s=>id!==s.id)
+            localStorage.setItem("students",JSON.stringify(updateStudents))
+            displayStudent()
+        }
+        function editStudent(id){
+            let students=JSON.parse(localStorage.getItem("students")) || []
+            let updateStudents=students.find(s=>s.id==id)
+            document.getElementById("firstName").value=updateStudents.fName
+            document.getElementById("lastName").value=updateStudents.lName
+            document.getElementById("rollNo").value=updateStudents.rollNo
+            editId=id
+        }
+        
+    </script>
+
+    
+</body>
+</html>
